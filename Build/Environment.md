@@ -43,7 +43,7 @@ $ git checkout $BRANCH
    images for the Axxia specific board types.
 ```
 $ cd $YOCTO/poky
-$ git clone https://github.com/axxia/meta-axxia.git.
+$ git clone https://github.com/axxia/meta-axxia.git
 $ cd meta-axxia
 $ git checkout $BRANCH
 ```
@@ -81,6 +81,7 @@ $ git checkout $BRANCH
    type. For this example, we will use axxia.
 ```
 $ cd $YOCTO
+$ source poky/meta-axxia/axxia-env
 $ source poky/oe-init-build-env axxia
 ```  
 
@@ -97,6 +98,7 @@ $ source poky/oe-init-build-env axxia
 ```
    BBLAYERS ?= " \
             $YOCTO/poky/meta \
+            $YOCTO/poky/meta-poky \
             $YOCTO/poky/meta-yocto \
             $YOCTO/poky/meta-yocto-bsp \
             $YOCTO/poky/meta-openembedded/meta-oe \
@@ -148,77 +150,85 @@ $ source poky/oe-init-build-env axxia
       MACHINE = "axxiax86-64"
       ```
 
-    10.3. Select the KERNEL type:
+    10.3. Select the Kernel to use. 
 
-    * standard
+    **NOTE**: _axxiapowerpc_ is available with Linux 3.14 and 4.1<br>
+              _axxiaarm_ is available with Linux 4.1 and 3.14<br>
+              _axxiaarm64_ is available with Linux 4.1 and 4.9<br>
+	      _axxiax86-64_ is available with Linux 4.8<br>
+
+    Meta-axxia is able to build the kernel from 2 sources:
+
+    * [**Yocto Project Source repositories**](http://git.yoctoproject.org)
+
+    _for standard_
       ```
-      PREFERRED_PROVIDER_virtual/kernel = "linux-yocto"
-     ```
-
-    * preempt-rt
-      ```
-      PREFERRED_PROVIDER_virtual/kernel = "linux-yocto-rt"
-      ```
-
-    10.4. Select the KERNEL version  
-
-    NOTE: **axxiapowerpc** is available with Linux 3.14 and 4.1
-          **axxiaarm** is available with Linux 4.1 and 3.14
-          **axxiaarm64** is available with Linux 4.1 and 4.9
-	  **axxiax86-64** is available with Linux 4.8
-
-    * for 3.14, depending on `PREFERRED_PROVIDER_virtual/kernel`
-      ```
-      PREFERRED_VERSION_linux-yocto = "3.14%"
-      PREFERRED_VERSION_linux-yocto-rt = "3.14%"
+    PREFERRED_PROVIDER_virtual/kernel = "linux-yocto"
       ```
 
-    * for 4.1, depending on `PREFERRED_PROVIDER_virtual/kernel`
+    _for preempt-rt_
       ```
-      PREFERRED_VERSION_linux-yocto = "4.1%"
-      PREFERRED_VERSION_linux-yocto-rt = "4.1%"
-      ```
-
-    * for 4.8, depending on `PREFERRED_PROVIDER_virtual/kernel`
-      ```
-      PREFERRED_VERSION_linux-yocto = "4.8%"
-      PREFERRED_VERSION_linux-yocto-rt = "4.8%"
+    PREFERRED_PROVIDER_virtual/kernel = "linux-yocto-rt"
       ```
 
-    * for 4.9, depending on `PREFERRED_PROVIDER_virtual/kernel`
+    Will build from Yocto repos:
+
+    3.14: http://git.yoctoproject.org/cgit/cgit.cgi/linux-yocto-3.14
+
+    4.1:  http://git.yoctoproject.org/cgit/cgit.cgi/linux-yocto-4.1
+
+    4.8:  http://git.yoctoproject.org/cgit/cgit.cgi/linux-yocto-4.8
+
+    4.9:  http://git.yoctoproject.org/cgit/cgit.cgi/linux-yocto-4.9
+
+    * [**Private Axxia Github**](https://github.com/axxia)
+
+    _for standard_
       ```
-      PREFERRED_VERSION_linux-yocto = "4.9%"
-      PREFERRED_VERSION_linux-yocto-rt = "4.9%"
+    PREFERRED_PROVIDER_virtual/kernel = "linux-axxia"
       ```
 
-    10.5. Select the KERNEL repository to use. meta-axxia is able to
-          build the kernel from 2 sources: **github** or **yocto** kernel
-          repositories depending on AXXIA_SRC variable from local.conf:
+    _for preempt-rt_
+      ```
+    PREFERRED_PROVIDER_virtual/kernel = "linux-axxia-rt"
+      ```
 
-    * building the kernel from yocto (public) repositories
-    ```
-    AXXIA_SRC = "linux-yocto"
-    ```
-    Will build from Yocto (axxia) repos:  
-    3.14: http://git.yoctoproject.org/git/linux-yocto-3.14  
-    4.1:  http://git.yoctoproject.org/git/linux-yocto-4.1  
-    4.8:  http://git.yoctoproject.org/git/linux-yocto-4.1  
-    4.9:  http://git.yoctoproject.org/git/linux-yocto-4.1  
-
-    * building the kernel from github (requires authentication with public key)
-    ```
-    AXXIA_SRC = "axxia-tip"
-    ```
     Will build kernel from GitHub private repos:  
 
     3.14: [git@github.com:axxia/axxia_yocto_linux_3.14_private.git](https://github.com/axxia/axxia_yocto_linux_3.14_private)
+
     4.1: [git@github.com:axxia/axxia_yocto_linux_4.1_private.git](https://github.com/axxia/axxia_yocto_linux_4.1_private)
-    4.8: [git@github.com:axxia/axxia_yocto_linux_4.1_private.git](https://github.com/axxia/axxia_yocto_linux_4.1_private)
-    4.9: [git@github.com:axxia/axxia_yocto_linux_4.1_private.git](https://github.com/axxia/axxia_yocto_linux_4.1_private)
 
-    10.6. Customizing the Kernel .config file  
+    4.8: [git@github.com:axxia/axxia_yocto_linux_4.8_private.git](https://github.com/axxia/axxia_yocto_linux_4.8_private)
 
-    **NOTE**: These options are available only with `AXXIA_SRC = "linux-yocto"`.
+    4.9: [git@github.com:axxia/axxia_yocto_linux_4.9_private.git](https://github.com/axxia/axxia_yocto_linux_4.9_private)<br><br>
+
+    10.4. Select the kernel version:
+
+    **NOTE**: _axxiaarm_ and _axxiaarm64_ are available with linux 4.1 and 4.9<br>
+              _axxiax86_64_ is available with linux 4.8 and 4.9
+
+    for 4.1, depending on PREFERRED_PROVIDER_virtual/kernel
+      ```
+    PREFERRED_VERSION_<preferred-provider> = "4.1%"
+      ```
+
+    for 4.8, depending on PREFERRED_PROVIDER_virtual/kernel
+      ```
+    PREFERRED_VERSION_<preferred-provider> = "4.8%"
+      ```
+
+    for 4.9, depending on PREFERRED_PROVIDER_virtual/kernel
+      ```
+    PREFERRED_VERSION_<preferred-provider>= "4.9%"
+      ```
+
+    **NOTE**: \<preferred-provider\> can be linux-yocto, linux-yocto-rt,
+              linux-axxia, linux-axxia-rt. See  10.5.<br><br>
+
+    10.5. Customizing the Kernel .config file  
+
+    **NOTE**: This options are available only for linux-yocto kernel.
 
     When building from github, fixed defconfigs are used instead.
 
@@ -278,7 +288,7 @@ $ source poky/oe-init-build-env axxia
     **NOTE**: CHIPSET variable is also used for fine tuning (see 8.9) 
     and to choose the proper defconfig for Github builds (see 8.7).
 
-    10.7. Choose proper fine tuning for each CHIPSET (kernel 4.1 only)
+    10.6. Choose proper fine tuning for each CHIPSET (kernel 4.1 only)
 
     As long as specfic tunes are defined, user can choose the proper 
     tune using the CHIPSET variable. Features and flags for each tune
@@ -324,7 +334,7 @@ $ source poky/oe-init-build-env axxia
     **NOTE**: For ARMv8, AArch64 state, other availabe tunes are for BE with and without crypto (crypto enables olso floating point and advanced SIMD). See conf/machine/include/arm/arch-armv8a.inc 
     For ARMv8, AArch32 state, default tunes include hard float, fp-armv8 floating-point, thumb and neon extensions. Crypto, thumb and BE are optional.
 
-    10.8. Building a 32-bit RootFS for ARMv8 based boards (4.1 kernel only):
+    10.7. Building a 32-bit RootFS for ARMv8 based boards (4.1 kernel only):
     For ARM architecture, depending on the machine selected on step 8.2, 
     specific Kernel and RootFS are built for specific boards:
     * axxiaarm: 32-bit Kernel and Rootfs for 5500 board series which have
@@ -346,7 +356,7 @@ $ source poky/oe-init-build-env axxia
     from an axxiaarm64 build.
 
 
-    8.11. Other optional settings for saving disk space and build time:
+    10.8. Other optional settings for saving disk space and build time:
     ```   
     DL_DIR = "/<some-shared-location>/downloads"
     SSTATE_DIR = "/<some-shared-location>/sstate-cache"
@@ -362,7 +372,6 @@ IMAGE_FSTYPES += "tar.gz"
 PREFERRED_PROVIDER_virtual/bootloader = "u-boot-axxia"
 PREFERRED_PROVIDER_virtual/kernel = "linux-yocto-rt"
 PREFERRED_VERSION_linux-yocto-rt = "4.1%"
-AXXIA_SRC = "linux-yocto"
 DBG = "yes"
 TESTING = "yes"
 DL_DIR = "/<some-shared-location>/downloads"
@@ -378,7 +387,6 @@ IMAGE_FSTYPES += "tar.gz"
 PREFERRED_PROVIDER_virtual/bootloader = "u-boot-axxia"
 PREFERRED_PROVIDER_virtual/kernel = "linux-yocto"
 PREFERRED_VERSION_linux-yocto = "4.1%"
-AXXIA_SRC = "axxia-tip"
 DL_DIR = "/tools/AGRreleases/yocto/jjacques/downloads"
 DISTRO ?= "poky"
 PACKAGE_CLASSES ?= "package_rpm"
@@ -417,6 +425,7 @@ BBLAYERS ?= " \
   /local/kubuilds/yocto_try_latest/poky/meta-oe/meta-oe \
   /local/kubuilds/yocto_try_latest/poky/meta-oe/meta-networking \
   /local/kubuilds/yocto_try_latest/poky/meta-oe/meta-python \
+  /local/kubuilds/yocto_try_latest/poky/meta-intel \
   /local/kubuilds/yocto_try_latest/poky/meta-axxia \
   "
 BBLAYERS_NON_REMOVABLE ?= " \
